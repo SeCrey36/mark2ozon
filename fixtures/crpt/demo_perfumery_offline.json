@@ -1,0 +1,76 @@
+{
+  "code": 1,
+  "data": {
+    "json": {
+      "id": "demo-perfumery-001",
+      "checkDate": 1764288000000,
+      "codeFounded": true,
+      "status": "item_sold_receipt",
+      "verified": true,
+      "country": 5,
+      "category": "perfumery",
+      "code": "\u001d0104607025148882215PERFUME01\u001d91EE08\u001d92DemoCryptoPerfume==",
+      "gtin": "04607025148882",
+      "serial": "5PERFUME01",
+      "productName": "Парфюмерная вода Tom Ford Lost Cherry 50 мл",
+      "tnvd": "3303 00 10 00",
+      "outerStatus": "RETIRED",
+      "withdrawReason": "RETAIL",
+      "emissionType": "FOREIGN",
+      "packType": "UNIT",
+      "producedDate": 1748736000000,
+      "introducedDate": 1751328000000,
+      "codeType": "datamatrix",
+      "screen": {
+        "items": [
+          {
+            "itemType": "main_card",
+            "order": 1,
+            "title": "Парфюмерная вода Tom Ford Lost Cherry 50 мл",
+            "statusCard": {
+              "statusType": "WARNING",
+              "title": "Товар выведен из оборота (продажа в рознице)",
+              "description": "Сведения получены из Национального каталога"
+            },
+            "chips": [
+              {"order": 1, "chipType": "brand", "value": "Tom Ford"},
+              {"order": 2, "chipType": "volume", "value": "50 мл"}
+            ]
+          },
+          {
+            "itemType": "group_card",
+            "order": 2,
+            "images": [
+              "https://example.com/demo-media/perfume-lost-cherry.jpg"
+            ]
+          },
+          {
+            "itemType": "attributes_card",
+            "order": 3,
+            "attrList": [
+              {"label": "Товарный знак / Бренд", "value": "Tom Ford"},
+              {"label": "Тип изделия", "value": "Парфюмерная вода"},
+              {"label": "Объем, мл", "value": "50 мл"},
+              {"label": "Пол", "value": "Унисекс"},
+              {"label": "Страна производства", "value": "США"},
+              {"label": "Состав", "value": "Alcohol Denat., Fragrance (Parfum), Water/Aqua/Eau"},
+              {"label": "Код ТН ВЭД", "value": "3303 00 10 00"}
+            ]
+          },
+          {
+            "itemType": "doc_links",
+            "order": 4,
+            "certDocList": [
+              {
+                "certDocType": "Декларация о соответствии",
+                "number": "ЕАЭС N RU Д-US.РА02.В.54321/25",
+                "date": "2025-05-10",
+                "indx": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

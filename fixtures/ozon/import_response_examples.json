@@ -1,0 +1,42 @@
+{
+  "import_response": {
+    "result": {
+      "task_id": 174829104
+    }
+  },
+  "import_info_imported": {
+    "result": {
+      "items": [
+        {
+          "offer_id": "DM-04603988019991",
+          "product_id": 987654321,
+          "status": "imported",
+          "errors": []
+        }
+      ],
+      "total": 1
+    }
+  },
+  "import_info_failed": {
+    "result": {
+      "items": [
+        {
+          "offer_id": "DM-04607025148882",
+          "product_id": 0,
+          "status": "failed",
+          "errors": [
+            {
+              "code": "EMPTY_REQUIRED",
+              "field": "attributes",
+              "attribute_id": 4389,
+              "attribute_name": "Страна-изготовитель",
+              "message": "Attribute Страна-изготовитель is required",
+              "level": "error"
+            }
+          ]
+        }
+      ],
+      "total": 1
+    }
+  }
+}

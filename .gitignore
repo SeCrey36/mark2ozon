@@ -1,0 +1,29 @@
+# Виртуальные окружения Python
+.venv/
+venv/
+env/
+
+# Кэш и байткод Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Переменные окружения и секреты
+.env
+*.env.local
+
+# Базы данных и медиафайлы локальной разработки
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+
+# Живые дампы Ozon (могут содержать специфические данные кабинета)
+fixtures/ozon/live/
+
+# Системные и IDE файлы
+.DS_Store
+.vscode/
+.idea/
+*.log

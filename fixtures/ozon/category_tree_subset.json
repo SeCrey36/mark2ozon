@@ -1,0 +1,95 @@
+{
+  "result": [
+    {
+      "description_category_id": 17028922,
+      "category_name": "Обувь",
+      "disabled": false,
+      "children": [
+        {
+          "description_category_id": 17036198,
+          "category_name": "Обувь повседневная и спортивная",
+          "disabled": false,
+          "children": [
+            {
+              "type_id": 95821,
+              "type_name": "Кроссовки",
+              "disabled": false,
+              "children": []
+            },
+            {
+              "type_id": 95814,
+              "type_name": "Ботинки",
+              "disabled": false,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description_category_id": 15621031,
+      "category_name": "Одежда",
+      "disabled": false,
+      "children": [
+        {
+          "description_category_id": 17033758,
+          "category_name": "Верхняя и повседневная одежда",
+          "disabled": false,
+          "children": [
+            {
+              "type_id": 93080,
+              "type_name": "Футболка",
+              "disabled": false,
+              "children": []
+            },
+            {
+              "type_id": 93215,
+              "type_name": "Куртка",
+              "disabled": false,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description_category_id": 17027495,
+      "category_name": "Красота и здоровье",
+      "disabled": false,
+      "children": [
+        {
+          "description_category_id": 17034110,
+          "category_name": "Парфюмерия",
+          "disabled": false,
+          "children": [
+            {
+              "type_id": 97067,
+              "type_name": "Парфюмерная вода",
+              "disabled": false,
+              "children": []
+            },
+            {
+              "type_id": 97068,
+              "type_name": "Туалетная вода",
+              "disabled": false,
+              "children": []
+            }
+          ]
+        },
+        {
+          "description_category_id": 17034890,
+          "category_name": "Биологически активные добавки",
+          "disabled": false,
+          "children": [
+            {
+              "type_id": 94510,
+              "type_name": "Витамины и БАДы",
+              "disabled": false,
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

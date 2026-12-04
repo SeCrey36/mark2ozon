@@ -1,0 +1,138 @@
+{
+  "code": 1,
+  "data": {
+    "json": {
+      "id": 1061117226,
+      "checkDate": 1795861866358,
+      "codeFounded": true,
+      "status": "expired",
+      "statusV2": "expired",
+      "verified": true,
+      "country": 5,
+      "known": true,
+      "category": "drugs",
+      "categoryV2": "drugs",
+      "context": "scan",
+      "code": "0104603988013503215C488587CI58E\u001d91EE08\u001d92CyCKQlQWBkAoagppwtV1C+N/aiTRQOIDuO0QYh8G0Ac=",
+      "gtin": "04603988013503",
+      "serial": "5C488587CI58E",
+      "productName": "Калия йодид Реневал",
+      "outerStatus": "ofd_retail_error",
+      "receiptDate": 1667731500000,
+      "applicationDate": 1651529616185,
+      "codeType": "datamatrix",
+      "expireDate": 1746057600000,
+      "lastOperationDate": 1668374328583,
+      "isBlocked": false,
+      "wrongDocs": false,
+      "screen": {
+        "navBar": [
+          {
+            "order": 10,
+            "itemType": "alarm_add",
+            "alarmName": "Калия йодид Реневал"
+          }
+        ],
+        "items": [
+          {
+            "order": 10,
+            "itemType": "main_card",
+            "title": "Калия йодид Реневал",
+            "statusCard": {
+              "statusType": "wrong",
+              "title": "Срок годности истёк больше года назад",
+              "description": "Продажа товаров с истёкшим сроком годности является нарушением",
+              "complaintButton": true
+            },
+            "chips": [
+              {
+                "order": 10,
+                "chipType": "country",
+                "value": "РОССИЯ"
+              },
+              {
+                "order": 20,
+                "chipType": "simple_text",
+                "value": "АО ПФК ОБНОВЛЕНИЕ"
+              }
+            ]
+          },
+          {
+            "order": 50,
+            "itemType": "pharmacy_search",
+            "pharmacyData": {
+              "title": "Калия йодид Реневал",
+              "activeSubstance": "калия йодид",
+              "form": "таблетки",
+              "dosage": "200 мкг",
+              "quantity": "112 шт"
+            }
+          },
+          {
+            "order": 60,
+            "itemType": "instruction",
+            "attrList": [
+              {
+                "label": "Показания к применению",
+                "value": "Профилактика и лечение эндемического зоба. Профилактика рецидива зоба в период проведения комплексного лечения препаратами гормонов щитовидной железы."
+              }
+            ],
+            "batch": "40422"
+          },
+          {
+            "order": 70,
+            "itemType": "attributes_card",
+            "attrList": [
+              {
+                "label": "Международное наименование",
+                "value": "КАЛИЯ ЙОДИД"
+              },
+              {
+                "label": "Описание",
+                "value": "ТАБЛЕТКИ, 200 мкг"
+              },
+              {
+                "label": "Внутри упаковки",
+                "value": "УПАКОВКА ЯЧЕЙКОВАЯ КОНТУРНАЯ - 8 шт по 14"
+              },
+              {
+                "label": "Комплектность",
+                "value": "~"
+              }
+            ]
+          },
+          {
+            "order": 90,
+            "itemType": "attributes",
+            "attrList": [
+              {
+                "label": "Производитель",
+                "value": "АО ПФК ОБНОВЛЕНИЕ"
+              },
+              {
+                "label": "Серия",
+                "value": "40422"
+              }
+            ]
+          },
+          {
+            "order": 100,
+            "itemType": "doc_links",
+            "docLinksData": [
+              "docs"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "request": {
+    "imageFile": "",
+    "imageUrl": "",
+    "dmraw": "\u001d0104603988013503215C488587CI58E\u001d91EE08\u001d92CyCKQlQWBkAoagppwtV1C+N/aiTRQOIDuO0QYh8G0Ac=",
+    "manual": {
+      "gtin": "04603988013503",
+      "sernum": "5C488587CI58E"
+    }
+  }
+}

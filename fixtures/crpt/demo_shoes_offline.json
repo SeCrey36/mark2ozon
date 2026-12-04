@@ -1,0 +1,79 @@
+{
+  "code": 1,
+  "data": {
+    "json": {
+      "id": "demo-shoes-001",
+      "checkDate": 1764288000000,
+      "codeFounded": true,
+      "status": "item_introduced",
+      "verified": true,
+      "country": 5,
+      "category": "shoes",
+      "code": "\u001d0104603988019991215SHOESDEMO1\u001d91EE08\u001d92DemoCryptoTail==",
+      "gtin": "04603988019991",
+      "serial": "5SHOESDEMO1",
+      "productName": "Кроссовки мужские Nike Air Jordan 1 Low",
+      "tnvd": "6402 19 00 00",
+      "outerStatus": "INTRODUCED",
+      "emissionType": "FOREIGN",
+      "packType": "UNIT",
+      "producedDate": 1756684800000,
+      "introducedDate": 1759276800000,
+      "codeType": "datamatrix",
+      "screen": {
+        "items": [
+          {
+            "itemType": "main_card",
+            "order": 1,
+            "title": "Кроссовки мужские Nike Air Jordan 1 Low",
+            "statusCard": {
+              "statusType": "SUCCESS",
+              "title": "Товар в обороте",
+              "description": "Код маркировки проверен в ГИС МТ «Честный ЗНАК»"
+            },
+            "chips": [
+              {"order": 1, "chipType": "brand", "value": "Nike"},
+              {"order": 2, "chipType": "size", "value": "42 EU"},
+              {"order": 3, "chipType": "color", "value": "графитово-черный"}
+            ]
+          },
+          {
+            "itemType": "group_card",
+            "order": 2,
+            "images": [
+              "https://example.com/demo-media/shoes-jordan-front.jpg",
+              "https://example.com/demo-media/shoes-jordan-side.jpg"
+            ]
+          },
+          {
+            "itemType": "attributes_card",
+            "order": 3,
+            "attrList": [
+              {"label": "Бренд", "value": "Nike"},
+              {"label": "Цвет изделия", "value": "графитово-черный"},
+              {"label": "Размер", "value": "42 EU"},
+              {"label": "Материал верха", "value": "натуральная кожа теленка"},
+              {"label": "Материал подкладки", "value": "текстиль"},
+              {"label": "Материал подошвы", "value": "резина"},
+              {"label": "Страна производства", "value": "Вьетнам"},
+              {"label": "Пол", "value": "Мужской"},
+              {"label": "Код ТН ВЭД", "value": "6402 19 00 00"}
+            ]
+          },
+          {
+            "itemType": "doc_links",
+            "order": 4,
+            "certDocList": [
+              {
+                "certDocType": "Декларация о соответствии",
+                "number": "ЕАЭС N RU Д-VN.РА01.В.12345/25",
+                "date": "2025-08-15",
+                "indx": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
