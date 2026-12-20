@@ -18,6 +18,7 @@ db.sqlite3
 db.sqlite3-journal
 media/
 staticfiles/
+_DOCS/
 
 # Живые дампы Ozon (могут содержать специфические данные кабинета)
 fixtures/ozon/live/
