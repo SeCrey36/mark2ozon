@@ -6,6 +6,10 @@
         {"id": 14210, "value": "Nike", "info": "", "picture": ""},
         {"id": 14890, "value": "Tom Ford", "info": "", "picture": ""},
         {"id": 15201, "value": "Adidas", "info": "", "picture": ""},
+        {"id": 15430, "value": "Puma", "info": "", "picture": ""},
+        {"id": 15612, "value": "New Balance", "info": "", "picture": ""},
+        {"id": 15844, "value": "Dior", "info": "", "picture": ""},
+        {"id": 16105, "value": "Solgar", "info": "", "picture": ""},
         {"id": 126745801, "value": "Нет бренда", "info": "", "picture": ""}
       ],
       "has_next": false
@@ -49,6 +53,17 @@
       ],
       "has_next": false
     },
+    "50932": {
+      "name": "Материал",
+      "result": [
+        {"id": 61401, "value": "Хлопок", "info": "", "picture": ""},
+        {"id": 61402, "value": "Полиэстер", "info": "", "picture": ""},
+        {"id": 61403, "value": "Шерсть", "info": "", "picture": ""},
+        {"id": 61404, "value": "Нейлон", "info": "", "picture": ""},
+        {"id": 61405, "value": "Лён", "info": "", "picture": ""}
+      ],
+      "has_next": false
+    },
     "50940": {
       "name": "Российский размер (обувь)",
       "result": [
@@ -59,12 +74,24 @@
       ],
       "has_next": false
     },
+    "50941": {
+      "name": "Российский размер (одежда)",
+      "result": [
+        {"id": 35401, "value": "44", "info": "", "picture": ""},
+        {"id": 35402, "value": "46", "info": "", "picture": ""},
+        {"id": 35403, "value": "48", "info": "", "picture": ""},
+        {"id": 35404, "value": "50", "info": "", "picture": ""},
+        {"id": 35405, "value": "52", "info": "", "picture": ""},
+        {"id": 35406, "value": "54", "info": "", "picture": ""}
+      ],
+      "has_next": false
+    },
     "50950": {
       "name": "Страна-изготовитель",
       "result": [
         {"id": 90295, "value": "Россия", "info": "", "picture": ""},
         {"id": 90296, "value": "Китай", "info": "", "picture": ""},
-        {"id": 90297, "value": "Вьетнам", "info": ""},
+        {"id": 90297, "value": "Вьетнам", "info": "", "picture": ""},
         {"id": 90298, "value": "США", "info": "", "picture": ""}
       ],
       "has_next": false
@@ -76,6 +103,16 @@
         {"id": 70102, "value": "Демисезон", "info": "", "picture": ""},
         {"id": 70103, "value": "Лето", "info": "", "picture": ""},
         {"id": 70104, "value": "Зима", "info": "", "picture": ""}
+      ],
+      "has_next": false
+    },
+    "50970": {
+      "name": "Форма выпуска",
+      "result": [
+        {"id": 80101, "value": "Капсулы", "info": "", "picture": ""},
+        {"id": 80102, "value": "Таблетки", "info": "", "picture": ""},
+        {"id": 80103, "value": "Порошок", "info": "", "picture": ""},
+        {"id": 80104, "value": "Жидкость", "info": "", "picture": ""}
       ],
       "has_next": false
     }
