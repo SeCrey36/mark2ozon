@@ -28,3 +28,14 @@ fixtures/ozon/live/
 .vscode/
 .idea/
 *.log
+
+# Локальный AI-контекст и настройки агентов (не должны попадать на GitHub)
+ai_context/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.cursorrules
+.cursor/
+.claude/
+.gemini/
+.antigravity/
