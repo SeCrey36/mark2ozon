@@ -2,7 +2,45 @@
 
 Бэкенд-сервис автоматизированного формирования карточек товаров для маркетплейса **Ozon** на основе данных цифровой маркировки ГИС МТ **«Честный ЗНАК»** (DataMatrix) и гибридного ИИ-модуля нормализации.
 
-## Что реализовано на Этапе 0
+## Этап 2.5
+
+[План MVP и критерии проверки](ROADMAP.md)
+
+Сканирование и история требуют входа. У каждого пользователя свой список
+товаров по сканам, счётчик и даты первого и последнего сканирования.
+Справочные характеристики GTIN общие. Записи без владельца в API не видны.
+При каждом скане запрашивается статус экземпляра. Режим mock относится к Ozon.
+По умолчанию доступно 30 попыток сканирования и 60 поисков значений Ozon
+в минуту. Лимиты локального кэша действуют в пределах одного процесса.
+
+### Windows и PowerShell
+
+В корне репозитория при первой установке выполните
+
+```powershell
+py -3.12 -m venv .venv-win
+.\.venv-win\Scripts\python.exe -m pip install -r requirements.txt
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+# заполните SECRET_KEY и при необходимости токен проверки ЧЗ в .env
+.\.venv-win\Scripts\python.exe manage.py migrate
+.\.venv-win\Scripts\python.exe manage.py sync_ozon_catalog --mode mock
+.\.venv-win\Scripts\python.exe manage.py createsuperuser
+.\.venv-win\Scripts\python.exe manage.py runserver
+```
+
+[Вход](http://127.0.0.1:8000/api-auth/login/) открывает Swagger после авторизации.
+Для повседневной работы можно создать обычного пользователя через админку.
+В Swagger для запросов с записью можно использовать Authorize → basicAuth
+на локальном сервере. Вне localhost используйте HTTPS.
+
+### Синхронизация справочника
+
+Явно отключённые типы и их ветки скрываются автоматически. Отсутствующие
+в ответе типы сохраняются. Флаг `--complete-tree` отключает отсутствующие типы,
+поэтому применяйте его только к проверенному полному снимку того же источника.
+Не смешивайте mock и live в общей базе.
+
+### Состав проекта
 
 - Чистый каркас **Django 5 + DRF + drf-spectacular + Celery + Pydantic v2**.
 - Пять предметных приложений в `apps/`: `accounts`, `marking`, `ozon`, `normalizer`, `cards`.
@@ -25,6 +63,8 @@ cp .env.example .env
 # 3. Применение миграций и проверка конфигурации
 python manage.py migrate
 python manage.py check
+python manage.py sync_ozon_catalog --mode mock
+python manage.py createsuperuser
 
 # 4. Запуск сервера разработки
 python manage.py runserver
