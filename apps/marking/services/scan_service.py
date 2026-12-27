@@ -52,52 +52,31 @@ class MarkingScanService:
             # При недоступности ЧЗ привязываем к уже накопленному товару, если он есть
             return MarkedProduct.objects.filter(gtin=item.gtin).first()
 
-        existing = MarkedProduct.objects.filter(gtin=item.gtin).first()
-        attrs_dump = [attr.model_dump() for attr in item.attributes]
-        certs_dump = [cert.model_dump() for cert in item.certificates]
-
-        if existing is None:
-            # Создаем новую запись товара с уникальным SEO-slug
-            return MarkedProduct.objects.create(
-                gtin=item.gtin,
-                slug=build_seo_slug(item.product_name, item.gtin),
-                barcode_ean13=item.barcode_ean13 or '',
-                product_name=item.product_name,
-                brand=item.brand,
-                category_cz=item.category_cz,
-                tnvd=item.tnvd,
-                country=item.country,
-                attributes_json=attrs_dump,
-                images_json=item.images,
-                certs_json=certs_dump,
-                scans_count=1,
-            )
-
-        # Обновляем только непустые поля, чтобы не затереть уже накопленные данные
-        if item.barcode_ean13:
-            existing.barcode_ean13 = item.barcode_ean13
-        if item.product_name:
-            existing.product_name = item.product_name
-        if item.brand:
-            existing.brand = item.brand
-        if item.category_cz:
-            existing.category_cz = item.category_cz
-        if item.tnvd:
-            existing.tnvd = item.tnvd
-        if item.country:
-            existing.country = item.country
-        if attrs_dump:
-            existing.attributes_json = attrs_dump
-        if item.images:
-            existing.images_json = item.images
-        if certs_dump:
-            existing.certs_json = certs_dump
-
-        # Атомарный инкремент счетчика сканирований в БД (защита от гонок)
-        existing.scans_count = F('scans_count') + 1
-        existing.save()
-        existing.refresh_from_db()
-        return existing
+        fields = {
+            'barcode_ean13': item.barcode_ean13,
+            'product_name': item.product_name,
+            'brand': item.brand,
+            'category_cz': item.category_cz,
+            'tnvd': item.tnvd,
+            'country': item.country,
+            'attributes_json': [attr.model_dump() for attr in item.attributes],
+            'images_json': item.images,
+            'certs_json': [cert.model_dump() for cert in item.certificates],
+        }
+        # уникальный GTIN защищает создание, пустые поля не затирают описание
+        values = {key: value for key, value in fields.items() if value}
+        product, created = MarkedProduct.objects.update_or_create(
+            gtin=item.gtin,
+            defaults={**values, 'scans_count': F('scans_count') + 1},
+            create_defaults={
+                **values,
+                'slug': build_seo_slug(item.product_name, item.gtin),
+                'scans_count': 1,
+            },
+        )
+        if not created:
+            product.refresh_from_db()
+        return product
 
     def process_scan(
         self,

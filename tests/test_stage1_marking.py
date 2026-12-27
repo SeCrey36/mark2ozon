@@ -216,3 +216,32 @@ def test_scan_api_rejects_invalid_payloads() -> None:
         content_type='application/json',
     )
     assert r_half.status_code == 400
+
+
+@pytest.mark.django_db(transaction=True)
+def test_concurrent_product_creation():
+    """Два параллельных скана создают один товар и сохраняют оба обновления."""
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    from django.db import connections, transaction
+
+    from apps.marking.schemas import NormalizedMarkingItem
+    from apps.marking.services import MarkingScanService
+
+    start = Barrier(2)
+
+    def save_product(fields):
+        """Записывает результат в отдельном соединении потока."""
+        try:
+            item = NormalizedMarkingItem(gtin='04603988019991', crpt_found=True, **fields)
+            start.wait(timeout=5)
+            with transaction.atomic():
+                MarkingScanService()._upsert_marked_product(item)
+        finally:
+            connections.close_all()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        list(pool.map(save_product, [{'brand': 'Nike'}, {'product_name': 'Кеды'}]))
+    product = MarkedProduct.objects.get()
+    assert (product.brand, product.product_name, product.scans_count) == ('Nike', 'Кеды', 2)

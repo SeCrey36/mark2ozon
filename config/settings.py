@@ -88,6 +88,10 @@ DATABASES = {
     )
 }
 
+# в SQLite резервируем запись в начале транзакции, до чтения товара
+if DATABASES['default']['ENGINE'] == 'django.db.backends.sqlite3':
+    DATABASES['default'].setdefault('OPTIONS', {})['transaction_mode'] = 'IMMEDIATE'
+
 # Валидаторы паролей пользователей
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
