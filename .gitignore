@@ -1,5 +1,6 @@
 # Виртуальные окружения Python
 .venv/
+.venv-win/
 venv/
 env/
 
