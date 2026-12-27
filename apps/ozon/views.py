@@ -112,6 +112,7 @@ class OzonCategoryAttributeListView(generics.ListAPIView):
         """Загружает атрибуты указанной категории с учетом query-фильтров."""
         node = get_object_or_404(
             OzonCategoryNode,
+            disabled=False,
             description_category_id=self.kwargs['description_category_id'],
             type_id=self.kwargs['type_id'],
         )
@@ -190,6 +191,12 @@ class OzonAttributeValuesSearchView(views.APIView):
         query_serializer.is_valid(raise_exception=True)
         params = query_serializer.validated_data
 
+        get_object_or_404(
+            OzonCategoryNode,
+            disabled=False,
+            description_category_id=params['description_category_id'],
+            type_id=params['type_id'],
+        )
         service = OzonDictionarySearchService()
         try:
             payload = service.search_values(

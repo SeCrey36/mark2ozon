@@ -45,6 +45,11 @@ class Command(BaseCommand):
             help='Игнорировать --branches и синхронизировать атрибуты/словари для всех веток дерева.',
         )
         parser.add_argument(
+            '--complete-tree',
+            action='store_true',
+            help='Отключить отсутствующие типы. Только для полного дерева того же источника.',
+        )
+        parser.add_argument(
             '--skip-dictionaries',
             action='store_true',
             help='Не загружать значения небольших словарей в OzonDictionaryValue.',
@@ -80,6 +85,7 @@ class Command(BaseCommand):
 
         try:
             report = service.sync_all(
+                complete_tree=options['complete_tree'],
                 branches=branches,
                 sync_dictionaries=not options['skip_dictionaries'],
                 max_values_per_dict=max_dict_values,
