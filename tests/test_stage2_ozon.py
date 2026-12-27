@@ -346,3 +346,47 @@ def test_ozon_rest_api_endpoints_and_openapi_schema() -> None:
     schema_text = schema_resp.content.decode('utf-8')
     assert '/api/v1/ozon/categories/' in schema_text
     assert '/api/v1/ozon/attributes/values-search/' in schema_text
+
+
+@pytest.mark.django_db
+def test_catalog_state_transitions_and_partial_snapshot(client):
+    """Проверяет отключение, восстановление и защиту от неполной сверки."""
+    from unittest.mock import Mock
+
+    from apps.ozon.services import OzonGatewayError
+
+    gateway = Mock()
+    service = OzonCatalogSyncService(gateway)
+    branch = OzonTreeNodeDTO(
+        description_category_id=12, category_name='Обувь',
+        children=[OzonTreeNodeDTO(type_id=34, type_name='Кеды')],
+    )
+    other = OzonTreeNodeDTO(description_category_id=13, type_id=35)
+    gateway.get_category_tree.return_value = [branch, other]
+    service.sync_tree()
+    node = OzonCategoryNode.objects.get(type_id=34)
+    branch.disabled = True
+    service.sync_tree()
+    node.refresh_from_db()
+    assert node.disabled
+    keys = {'description_category_id': 12, 'type_id': 34}
+    assert client.get(reverse('ozon-category-attributes', kwargs=keys)).status_code == 404
+    assert client.get(reverse('ozon-attribute-values-search'), {
+        **keys, 'attribute_id': 85, 'query': 'Nike',
+    }).status_code == 404
+
+    branch.disabled = False
+    service.sync_tree()
+    gateway.get_category_tree.return_value = [other]
+    service.sync_tree()
+    node.refresh_from_db()
+    assert not node.disabled
+    gateway.get_category_tree.return_value = []
+    with pytest.raises(OzonGatewayError):
+        service.sync_tree(complete_tree=True)
+    node.refresh_from_db()
+    assert not node.disabled
+    gateway.get_category_tree.return_value = [other]
+    service.sync_tree(complete_tree=True)
+    node.refresh_from_db()
+    assert node.disabled

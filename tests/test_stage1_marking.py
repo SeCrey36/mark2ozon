@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.contrib.auth import get_user_model
 from django.test import Client
 from django.urls import reverse
 
@@ -101,6 +102,7 @@ def test_scan_api_supports_all_three_inputs_and_no_cache(monkeypatch) -> None:
     monkeypatch.setattr(ProverkaChekaClient, 'fetch', fake_fetch)
 
     client = Client()
+    client.force_login(get_user_model().objects.create_user(username='seller'))
     scan_url = reverse('marking-scan')
 
     # 1. Режим raw_code
@@ -145,6 +147,7 @@ def test_scan_api_supports_all_three_inputs_and_no_cache(monkeypatch) -> None:
 def test_scan_api_graceful_degradation_and_catalog_endpoints(monkeypatch) -> None:
     """Проверяет мягкую деградацию при ошибке ЧЗ / code=0 и работу GET-эндпоинтов."""
     client = Client()
+    client.force_login(get_user_model().objects.create_user(username='seller'))
     scan_url = reverse('marking-scan')
 
     # Сценарий A: внешний API ЧЗ упал с сетевой ошибкой
@@ -205,6 +208,7 @@ def test_scan_api_graceful_degradation_and_catalog_endpoints(monkeypatch) -> Non
 def test_scan_api_rejects_invalid_payloads() -> None:
     """Проверяет валидацию 400 Bad Request при пустом теле или неполной паре gtin/sernum."""
     client = Client()
+    client.force_login(get_user_model().objects.create_user(username='seller'))
     scan_url = reverse('marking-scan')
 
     r_empty = client.post(scan_url, data=json.dumps({}), content_type='application/json')
@@ -216,3 +220,85 @@ def test_scan_api_rejects_invalid_payloads() -> None:
         content_type='application/json',
     )
     assert r_half.status_code == 400
+
+
+@pytest.mark.django_db(transaction=True)
+def test_concurrent_product_creation():
+    """Два параллельных скана создают один товар и сохраняют оба обновления."""
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    from django.db import connections, transaction
+
+    from apps.marking.schemas import NormalizedMarkingItem
+    from apps.marking.services import MarkingScanService
+
+    start = Barrier(2)
+
+    def save_product(fields):
+        """Записывает результат в отдельном соединении потока."""
+        try:
+            item = NormalizedMarkingItem(gtin='04603988019991', crpt_found=True, **fields)
+            start.wait(timeout=5)
+            with transaction.atomic():
+                MarkingScanService()._upsert_marked_product(item)
+        finally:
+            connections.close_all()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        list(pool.map(save_product, [{'brand': 'Nike'}, {'product_name': 'Кеды'}]))
+    product = MarkedProduct.objects.get()
+    assert (product.brand, product.product_name, product.scans_count) == ('Nike', 'Кеды', 2)
+
+
+@pytest.mark.django_db
+def test_scan_ownership_and_personal_counts(client, django_user_model, monkeypatch):
+    """Проверяет доступ гостей, чужие сканы, подмену владельца и общий GTIN."""
+    scan_url = reverse('marking-scan')
+    history = reverse('marking-scan-list')
+    catalog = reverse('marking-product-list')
+    gtin = '04607025148882'
+    detail = reverse('marking-product-detail', kwargs={'gtin': gtin})
+    for url in (catalog, detail, history):
+        assert client.get(url).status_code == 403
+    assert client.post(scan_url).status_code == 403
+
+    first = django_user_model.objects.create_user(username='first')
+    second = django_user_model.objects.create_user(username='second')
+    MarkingScan.objects.create(serial='legacy')
+    perfume = _load_crpt_fixture('demo_perfumery_offline.json')
+    monkeypatch.setattr(ProverkaChekaClient, 'fetch', lambda self, **kw: perfume)
+    client.force_login(first)
+    payload = {'gtin': gtin, 'sernum': 'ABC123', 'owner': second.pk}
+    original = client.post(scan_url, payload).json()
+    assert MarkingScan.objects.get(pk=original['id']).owner == first
+    client.force_login(second)
+    assert client.get(history).json()['count'] == 0
+    assert client.get(catalog).json()['count'] == 0
+    assert client.get(detail).status_code == 404
+    own = client.post(scan_url, payload).json()
+    assert own['product']['scans_count'] == 1
+    assert client.get(detail).json()['scans_count'] == 1
+    assert client.get(catalog).json()['results'][0]['scans_count'] == 1
+    results = client.get(history).json()['results']
+    assert [row['id'] for row in results] == [own['id']]
+    assert results[0]['product']['scans_count'] == 1
+
+
+@pytest.mark.django_db
+def test_session_login_and_scan_limit(client, django_user_model, monkeypatch):
+    """Проверяет вход через форму DRF и отказ до обращения к ЧЗ сверх лимита."""
+    from django.core.cache import cache
+    from rest_framework.throttling import ScopedRateThrottle
+
+    cache.clear()
+    monkeypatch.setattr(ScopedRateThrottle, 'THROTTLE_RATES', {'marking_scan': '1/min'})
+    credentials = {'username': 'tester', 'password': 'local-test-only'}
+    django_user_model.objects.create_user(**credentials)
+    assert client.get('/api-auth/login/').status_code == 200
+    assert client.post('/api-auth/login/', credentials).status_code == 302
+    assert client.get(reverse('marking-scan-list')).status_code == 200
+    url = reverse('marking-scan')
+    assert client.post(url, {}).status_code == 400
+    assert client.post(url, {}).status_code == 429
+    cache.clear()

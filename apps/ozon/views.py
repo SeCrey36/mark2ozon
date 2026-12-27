@@ -2,6 +2,7 @@
 
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
+from rest_framework.throttling import ScopedRateThrottle
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics, permissions, response, status, views
 
@@ -112,6 +113,7 @@ class OzonCategoryAttributeListView(generics.ListAPIView):
         """Загружает атрибуты указанной категории с учетом query-фильтров."""
         node = get_object_or_404(
             OzonCategoryNode,
+            disabled=False,
             description_category_id=self.kwargs['description_category_id'],
             type_id=self.kwargs['type_id'],
         )
@@ -146,6 +148,9 @@ class OzonAttributeValuesSearchView(views.APIView):
     """
 
     permission_classes = [permissions.AllowAny]
+
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'ozon_search'
 
     @extend_schema(
         summary='Гибридный поиск значений справочника атрибута Ozon',
@@ -190,6 +195,12 @@ class OzonAttributeValuesSearchView(views.APIView):
         query_serializer.is_valid(raise_exception=True)
         params = query_serializer.validated_data
 
+        get_object_or_404(
+            OzonCategoryNode,
+            disabled=False,
+            description_category_id=params['description_category_id'],
+            type_id=params['type_id'],
+        )
         service = OzonDictionarySearchService()
         try:
             payload = service.search_values(

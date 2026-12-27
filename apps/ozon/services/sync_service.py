@@ -10,7 +10,7 @@ from django.db import transaction
 
 from apps.ozon.models import OzonCategoryAttribute, OzonCategoryNode, OzonDictionaryValue
 from apps.ozon.schemas import OzonTreeNodeDTO
-from apps.ozon.services.gateway import OzonGateway
+from apps.ozon.services.gateway import OzonGateway, OzonGatewayError
 
 logger = logging.getLogger(__name__)
 
@@ -123,7 +123,7 @@ class OzonCatalogSyncService:
 
         return leaves
 
-    def sync_tree(self, language: str = 'RU') -> Tuple[List[OzonCategoryNode], int]:
+    def sync_tree(self, language: str = 'RU', *, complete_tree: bool = False) -> Tuple[List[OzonCategoryNode], int]:
         """
         Синхронизирует активные листовые категории Ozon в таблицу OzonCategoryNode.
 
@@ -132,6 +132,9 @@ class OzonCatalogSyncService:
         """
         tree_nodes = self.gateway.get_category_tree(language=language)
         collected = self._collect_leaves(tree_nodes)
+        # пустой ответ не подтверждает исчезновение всего каталога
+        if not collected:
+            raise OzonGatewayError('Дерево Ozon не содержит типов. Каталог сохранён.')
 
         synced_nodes: List[OzonCategoryNode] = []
         skipped_disabled = 0
@@ -139,6 +142,10 @@ class OzonCatalogSyncService:
         with transaction.atomic():
             for leaf in collected:
                 if leaf.disabled:
+                    OzonCategoryNode.objects.filter(
+                        description_category_id=leaf.description_category_id,
+                        type_id=leaf.type_id,
+                    ).update(disabled=True)
                     skipped_disabled += 1
                     continue
 
@@ -155,6 +162,11 @@ class OzonCatalogSyncService:
                     },
                 )
                 synced_nodes.append(node)
+
+            # только для подтверждённого полного снимка того же источника
+            if complete_tree:
+                active_ids = [node.pk for node in synced_nodes]
+                OzonCategoryNode.objects.filter(disabled=False).exclude(pk__in=active_ids).update(disabled=True)
 
         return synced_nodes, skipped_disabled
 
@@ -382,6 +394,7 @@ class OzonCatalogSyncService:
         self,
         *,
         branches: Optional[Sequence[str]] = DEFAULT_TARGET_BRANCHES,
+        complete_tree: bool = False,
         sync_dictionaries: bool = True,
         max_values_per_dict: int = DEFAULT_MAX_DICT_VALUES,
         language: str = 'RU',
@@ -391,6 +404,7 @@ class OzonCatalogSyncService:
 
         Args:
             branches: Список названий целевых веток (None — все ветки дерева).
+            complete_tree: Отключать отсутствующие узлы только для полного дерева.
             sync_dictionaries: Нужно ли выгружать значения небольших словарей.
             max_values_per_dict: Максимум значений на один словарь для локального кэша.
             language: Язык названий Ozon API ('RU' по умолчанию).
@@ -400,7 +414,7 @@ class OzonCatalogSyncService:
         """
         report = OzonSyncReport()
 
-        all_nodes, skipped_disabled = self.sync_tree(language=language)
+        all_nodes, skipped_disabled = self.sync_tree(language=language, complete_tree=complete_tree)
         report.categories_synced = len(all_nodes)
         report.categories_skipped_disabled = skipped_disabled
 

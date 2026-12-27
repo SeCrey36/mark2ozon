@@ -31,6 +31,7 @@ class MarkingScanAdmin(admin.ModelAdmin):
         'id',
         'gtin',
         'serial',
+        'owner',
         'input_mode',
         'outer_status',
         'crpt_found',

@@ -1,6 +1,7 @@
 """Модели базы данных модуля цифровой маркировки (apps/marking)."""
 
 import re
+from django.conf import settings
 from django.db import models
 from django.utils.text import slugify
 
@@ -109,6 +110,14 @@ class MarkingScan(models.Model):
         MANUAL = 'manual', 'Ручной ввод GTIN + Serial'
         IMAGE_FILE = 'image_file', 'Файл изображения кода'
 
+    # старые записи и история удалённых пользователей остаются без владельца
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name='marking_scans',
+        verbose_name='Владелец скана',
+    )
     product = models.ForeignKey(
         MarkedProduct,
         on_delete=models.SET_NULL,

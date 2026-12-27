@@ -88,6 +88,10 @@ DATABASES = {
     )
 }
 
+# в SQLite резервируем запись в начале транзакции, до чтения товара
+if DATABASES['default']['ENGINE'] == 'django.db.backends.sqlite3':
+    DATABASES['default'].setdefault('OPTIONS', {})['transaction_mode'] = 'IMMEDIATE'
+
 # Валидаторы паролей пользователей
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -114,7 +118,10 @@ FIXTURES_DIR = BASE_DIR / 'fixtures'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Настройки CORS для взаимодействия с мобильным веб-фронтендом
-CORS_ALLOW_ALL_ORIGINS = DEBUG
+CORS_ALLOWED_ORIGINS = [
+    origin.strip() for origin in os.getenv('CORS_ALLOWED_ORIGINS', '').split(',') if origin.strip()
+]
+LOGIN_REDIRECT_URL = '/api/docs/'
 CORS_ALLOW_CREDENTIALS = True
 
 # Конфигурация Django REST Framework и автогенерации схемы OpenAPI
@@ -128,6 +135,10 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.AllowAny',
     ],
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'DEFAULT_THROTTLE_RATES': {
+        'marking_scan': os.getenv('MARKING_SCAN_RATE', '30/min'),
+        'ozon_search': os.getenv('OZON_SEARCH_RATE', '60/min'),
+    },
     'PAGE_SIZE': 20,
     'DATETIME_FORMAT': '%Y-%m-%d %H:%M:%S',
 }
