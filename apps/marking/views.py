@@ -1,6 +1,7 @@
 """DRF-представления (views) модуля цифровой маркировки (apps/marking)."""
 
-from django.db.models import Q
+from django.db.models import Count, Max, Min, Prefetch, Q
+from rest_framework.throttling import ScopedRateThrottle
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics, permissions, response, status, views
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -14,6 +15,26 @@ from .serializers import (
 from .services import MarkingScanService
 
 
+def products_for(user):
+    """Возвращает товары пользователя со статистикой только по его сканам."""
+    if not user.is_authenticated:
+        return MarkedProduct.objects.none()
+    return MarkedProduct.objects.filter(scans__owner=user).annotate(
+        user_count=Count('scans'),
+        first_seen=Min('scans__scanned_at'),
+        last_seen=Max('scans__scanned_at'),
+    ).order_by('-last_seen', 'pk')
+
+
+def scans_for(user):
+    """Загружает историю и товары владельца без запросов для каждой строки."""
+    if not user.is_authenticated:
+        return MarkingScan.objects.none()
+    return MarkingScan.objects.filter(owner=user).prefetch_related(
+        Prefetch('product', queryset=products_for(user)),
+    )
+
+
 class ScanMarkingView(views.APIView):
     """
     Эндпоинт приема и обработки кода маркировки DataMatrix.
@@ -23,7 +44,9 @@ class ScanMarkingView(views.APIView):
     честно опрашивает API ЧЗ без кэша и сохраняет событие сканирования в БД.
     """
 
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'marking_scan'
     parser_classes = [JSONParser, MultiPartParser, FormParser]
 
     @extend_schema(
@@ -49,6 +72,7 @@ class ScanMarkingView(views.APIView):
         # Передаем обработку в сервисный слой (views остается «тонким»)
         service = MarkingScanService()
         scan = service.process_scan(
+            owner=request.user,
             raw_code=validated.get('raw_code'),
             gtin=validated.get('gtin'),
             sernum=validated.get('sernum'),
@@ -56,7 +80,7 @@ class ScanMarkingView(views.APIView):
         )
 
         return response.Response(
-            MarkingScanSerializer(scan).data,
+            MarkingScanSerializer(scans_for(request.user).get(pk=scan.pk)).data,
             status=status.HTTP_200_OK,
         )
 
@@ -70,7 +94,7 @@ class MarkedProductListView(generics.ListAPIView):
     """
 
     serializer_class = MarkedProductSerializer
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAuthenticated]
 
     @extend_schema(
         summary='Список накопленных товаров из маркировки (ЧЗ)',
@@ -91,7 +115,7 @@ class MarkedProductListView(generics.ListAPIView):
         Returns:
             QuerySet[MarkedProduct]: Отфильтрованная выборка товаров.
         """
-        qs = MarkedProduct.objects.all()
+        qs = products_for(self.request.user)
         category_cz = self.request.query_params.get('category_cz')
         search = self.request.query_params.get('search')
 
@@ -113,10 +137,12 @@ class MarkedProductListView(generics.ListAPIView):
 class MarkedProductDetailView(generics.RetrieveAPIView):
     """Детальная карточка товара из каталога маркировки по GTIN."""
 
-    queryset = MarkedProduct.objects.all()
+    def get_queryset(self):
+        return products_for(self.request.user)
+
     serializer_class = MarkedProductSerializer
     lookup_field = 'gtin'
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAuthenticated]
 
     @extend_schema(
         summary='Детальная информация о маркированном товаре по GTIN',
@@ -128,12 +154,13 @@ class MarkedProductDetailView(generics.RetrieveAPIView):
 
 
 class MarkingScanListView(generics.ListAPIView):
-    """История всех сканирований кодов маркировки с привязанными товарами."""
+    """Личная история сканирований кодов маркировки с привязанными товарами."""
 
-    # Используем select_related для исключения проблемы N+1 при сериализации product
-    queryset = MarkingScan.objects.select_related('product').all()
+    def get_queryset(self):
+        return scans_for(self.request.user)
+
     serializer_class = MarkingScanSerializer
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAuthenticated]
 
     @extend_schema(
         summary='Журнал сканирований кодов маркировки',

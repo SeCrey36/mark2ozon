@@ -14,6 +14,7 @@ from .views import HealthCheckView
 urlpatterns = [
     # Административная панель Django
     path('admin/', admin.site.urls),
+    path('api-auth/', include('rest_framework.urls')),
 
     # Системная проверка работоспособности и режима работы (mock/live)
     path('api/v1/health/', HealthCheckView.as_view(), name='health-check'),

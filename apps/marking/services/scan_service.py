@@ -81,6 +81,7 @@ class MarkingScanService:
     def process_scan(
         self,
         *,
+        owner,
         raw_code: Optional[str] = None,
         gtin: Optional[str] = None,
         sernum: Optional[str] = None,
@@ -94,6 +95,7 @@ class MarkingScanService:
         и возвращает скан с предупреждением вместо HTTP 500.
 
         Args:
+            owner: Авторизованный пользователь, выполнивший сканирование.
             raw_code: Сырая строка DataMatrix или штрихкод EAN.
             gtin: Код GTIN при ручном вводе.
             sernum: Серийный номер при ручном вводе.
@@ -151,6 +153,7 @@ class MarkingScanService:
         with transaction.atomic():
             product = self._upsert_marked_product(normalized_item)
             scan = MarkingScan.objects.create(
+                owner=owner,
                 product=product,
                 input_mode=input_mode,
                 raw_code=raw_code or '',

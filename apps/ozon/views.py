@@ -2,6 +2,7 @@
 
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
+from rest_framework.throttling import ScopedRateThrottle
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics, permissions, response, status, views
 
@@ -147,6 +148,9 @@ class OzonAttributeValuesSearchView(views.APIView):
     """
 
     permission_classes = [permissions.AllowAny]
+
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'ozon_search'
 
     @extend_schema(
         summary='Гибридный поиск значений справочника атрибута Ozon',

@@ -72,6 +72,10 @@ class ScanMarkingRequestSerializer(serializers.Serializer):
 class MarkedProductSerializer(serializers.ModelSerializer):
     """Сериализатор карточки уникального маркированного товара из каталога БД."""
 
+    scans_count = serializers.IntegerField(source='user_count', read_only=True)
+    created_at = serializers.DateTimeField(source='first_seen', read_only=True)
+    updated_at = serializers.DateTimeField(source='last_seen', read_only=True)
+
     class Meta:
         model = MarkedProduct
         fields = [
